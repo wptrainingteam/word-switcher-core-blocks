@@ -46,3 +46,69 @@ function word_switcher_core_blocks_enqueue_block_editor_assets() {
 }
 
 add_action( 'enqueue_block_editor_assets', 'word_switcher_core_blocks_enqueue_block_editor_assets' );
+
+/**
+ * Filter the output of the block to include the Interactivity API directives.
+ *
+ * @param string $block_content The block content.
+ * @return string The updated block content.
+ */
+function word_switcher_core_blocks_render_block( $block_content ) {
+
+	// Check if content contains our word-switcher markup.
+	if ( strpos( $block_content, 'class="word-switcher"' ) === false ) {
+		return $block_content;
+	}
+
+	$processor = new WP_HTML_Tag_Processor( $block_content );
+
+	// Find the first tag (the block wrapper).
+	if ( ! $processor->next_tag() ) {
+		return $block_content;
+	}
+
+	$processor->set_bookmark( 'parent' );
+	$words = array();
+
+	// Find all spans with word-switcher class.
+	while ( $processor->next_tag(
+		array(
+			'tag_name'   => 'span',
+			'class_name' => 'word-switcher',
+		)
+	) ) {
+		// Add Interactivity API directives.
+		$processor->set_attribute( 'data-wp-text', 'state.currentWord' );
+		$processor->set_attribute( 'data-wp-class--fade', 'context.isFading' );
+
+		// Extract the comma-separated words.
+		if ( $processor->next_token() ) {
+			$text_content = $processor->get_modifiable_text();
+			if ( $text_content ) {
+				$words = array_filter( array_map( 'trim', explode( ',', $text_content ) ) );
+			}
+		}
+	}
+
+	// Return to parent and add Interactivity API attributes.
+	$processor->seek( 'parent' );
+	$processor->set_attribute( 'data-wp-interactive', 'devblog/word-switcher-core-blocks' );
+	$processor->set_attribute( 'data-wp-init', 'callbacks.init' );
+	$processor->set_attribute(
+		'data-wp-context',
+		wp_json_encode(
+			array(
+				'words'        => $words,
+				'currentIndex' => 0,
+				'isFading'     => false,
+			)
+		)
+	);
+
+	// @TODO: Here we'll conditionally enqueue frontend assets later
+
+	return $processor->get_updated_html();
+}
+
+add_filter( 'render_block_core/paragraph', 'word_switcher_core_blocks_render_block', 10, 2 );
+add_filter( 'render_block_core/heading', 'word_switcher_core_blocks_render_block', 10, 2 );
