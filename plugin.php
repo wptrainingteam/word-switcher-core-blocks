@@ -33,6 +33,19 @@ function word_switcher_core_blocks_register_assets() {
 		$script_asset['version'],
 		true
 	);
+
+	define( 'WS_IAPI_SCRIPT', 'word-switcher-core-blocks-interactivity-api' );
+	// Register the Interactivity API script for the editor.
+	$script_interactivity_api_asset = require "$dir/build/js/word-switcher-store.asset.php";
+
+	wp_register_script_module(
+		WS_IAPI_SCRIPT,
+		plugins_url( 'build/js/word-switcher-store.js', __FILE__ ),
+		$script_interactivity_api_asset['dependencies'],
+		$script_interactivity_api_asset['version']
+	);
+
+	// TO-DO: Register styles for animations
 }
 
 add_action( 'init', 'word_switcher_core_blocks_register_assets' );
@@ -105,7 +118,9 @@ function word_switcher_core_blocks_render_block( $block_content ) {
 		)
 	);
 
-	// @TODO: Here we'll conditionally enqueue frontend assets later
+	if ( ! is_admin() ) {
+		wp_enqueue_script_module( WS_IAPI_SCRIPT );
+	}
 
 	return $processor->get_updated_html();
 }

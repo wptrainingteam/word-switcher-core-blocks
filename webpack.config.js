@@ -18,6 +18,15 @@ module.exports = [
   },
   // Module config
   {
-    ...defaultConfigModule
+    ...defaultConfigModule,
+    ...{
+      entry: {
+        "js/word-switcher-store": path.resolve(
+          process.cwd(),
+          "resources/js",
+          "word-switcher-store.js"
+        ),
+      },
+    },
   },
 ];
