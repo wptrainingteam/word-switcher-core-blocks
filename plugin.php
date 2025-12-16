@@ -45,7 +45,13 @@ function word_switcher_core_blocks_register_assets() {
 		$script_interactivity_api_asset['version']
 	);
 
-	// TO-DO: Register styles for animations
+	define( 'WS_STYLES', 'word-switcher-core-blocks-styles' );
+	wp_register_style(
+		WS_STYLES,
+		plugins_url( 'build/css/word-switcher-styles.css', __FILE__ ),
+		array(),
+		filemtime( plugin_dir_path( __FILE__ ) . 'build/css/word-switcher-styles.css' )
+	);
 }
 
 add_action( 'init', 'word_switcher_core_blocks_register_assets' );
@@ -56,6 +62,7 @@ add_action( 'init', 'word_switcher_core_blocks_register_assets' );
  */
 function word_switcher_core_blocks_enqueue_block_editor_assets() {
 	wp_enqueue_script( WS_FORMAT_SCRIPT );
+	wp_enqueue_style( WS_STYLES );
 }
 
 add_action( 'enqueue_block_editor_assets', 'word_switcher_core_blocks_enqueue_block_editor_assets' );
@@ -120,6 +127,7 @@ function word_switcher_core_blocks_render_block( $block_content ) {
 
 	if ( ! is_admin() ) {
 		wp_enqueue_script_module( WS_IAPI_SCRIPT );
+		wp_enqueue_style( WS_STYLES );
 	}
 
 	return $processor->get_updated_html();

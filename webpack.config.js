@@ -14,6 +14,11 @@ module.exports = [
         "resources/js",
         "register-format-type.js"
       ),
+      "css/word-switcher-styles": path.resolve(
+        process.cwd(),
+        "resources/css",
+        "word-switcher-styles.scss"
+      ),
     },
   },
   // Module config
