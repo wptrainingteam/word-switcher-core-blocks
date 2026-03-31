@@ -6,6 +6,6 @@
     "start": "wp-scripts start --experimental-modules"
   },
   "devDependencies": {
-    "@wordpress/scripts": "^30.15.0"
+    "@wordpress/scripts": "^31.6.0"
   }
 }
